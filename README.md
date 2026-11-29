@@ -62,11 +62,11 @@ La API queda disponible en `http://localhost:3000` (o el `PORT` configurado en `
 
 Definidas en [`.env.example`](./.env.example) y validadas al iniciar en [`src/config/env.ts`](./src/config/env.ts). El archivo `.env` no se versiona.
 
-| Variable      | Default                 | Descripción                                                  |
-| ------------- | ----------------------- | ------------------------------------------------------------ |
-| `PORT`        | `3000`                  | Puerto HTTP donde escucha Express (`1` a `65535`).           |
-| `NODE_ENV`    | `development`           | Entorno de ejecución (`development`, `test` o `production`). |
-| `CORS_ORIGIN` | `http://localhost:5173` | Origen permitido por CORS para las peticiones del frontend.  |
+| Variable      | Default                 | Descripción                                                           |
+| ------------- | ----------------------- | --------------------------------------------------------------------- |
+| `PORT`        | `3000`                  | Puerto HTTP donde escucha Express en ejecución local (`1` a `65535`). |
+| `NODE_ENV`    | `development`           | Entorno de ejecución (`development`, `test` o `production`).          |
+| `CORS_ORIGIN` | `http://localhost:5173` | Origen o lista de orígenes permitidos por CORS separados por coma.    |
 
 ### Persistencia actual
 
@@ -132,6 +132,15 @@ La API expone sus recursos bajo el prefijo `/api/v1` (`/api/v1/health`, `/api/v1
 ## Integración Continua (CI)
 
 El workflow [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) se ejecuta automáticamente en cada `push` y `pull_request` hacia `main` y `dev` sobre `ubuntu-latest`. Instala las dependencias con `pnpm install --frozen-lockfile` usando la versión de Node definida en [`.nvmrc`](./.nvmrc) y corre `pnpm check` seguido de `pnpm build` para detectar errores antes de integrar cambios.
+
+## Despliegue en Vercel
+
+El repositorio está configurado para desplegarse como proyecto **Express** en Vercel mediante [`vercel.json`](./vercel.json) y el export por defecto de la instancia de Express en [`src/app.ts`](./src/app.ts) (sin invocar `app.listen()` en producción serverless; [`src/server.ts`](./src/server.ts) queda reservado para ejecución local).
+
+### Variables de entorno en Vercel
+
+- `NODE_ENV`: `production`
+- `CORS_ORIGIN`: URL pública del frontend desplegado.
 
 ## Estado Actual del Proyecto
 

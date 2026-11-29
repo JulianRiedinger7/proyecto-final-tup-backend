@@ -2,7 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import { env } from './config/env';
+import { env, parseCorsOrigins } from './config/env';
 import { EspectadorController } from './controllers/EspectadorController';
 import { EventoController } from './controllers/EventoController';
 import { TicketController } from './controllers/TicketController';
@@ -21,17 +21,20 @@ import { successResponse } from './utils/response';
 export class App {
   public readonly instance: express.Express;
 
-  constructor() {
+  constructor(corsOrigin: string = env.CORS_ORIGIN) {
     this.instance = express();
-    this.setupMiddlewares();
+    this.setupMiddlewares(corsOrigin);
     this.setupRoutes();
   }
 
-  private setupMiddlewares(): void {
+  private setupMiddlewares(corsOrigin: string): void {
+    const allowedOrigins = parseCorsOrigins(corsOrigin);
+
+    this.instance.set('trust proxy', 1);
     this.instance.use(helmet());
     this.instance.use(
       cors({
-        origin: env.CORS_ORIGIN,
+        origin: allowedOrigins.includes('*') ? '*' : allowedOrigins,
       }),
     );
     this.instance.use(express.json());
@@ -73,3 +76,7 @@ export class App {
     return this.instance.listen(port, onReady);
   }
 }
+
+const app = new App().instance;
+
+export default app;
